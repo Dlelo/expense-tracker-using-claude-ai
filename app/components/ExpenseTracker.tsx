@@ -1,13 +1,12 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { PlusCircle, Download, LayoutDashboard, List, Wallet } from "lucide-react";
+import { PlusCircle, LayoutDashboard, List, Wallet, Globe } from "lucide-react";
 import { Expense, FilterState } from "../types/expense";
 import { loadExpenses, saveExpenses } from "../utils/storage";
 import {
   calculateSummary,
   filterExpenses,
-  exportToCSV,
   generateId,
 } from "../utils/calculations";
 import SummaryCards from "./SummaryCards";
@@ -18,6 +17,7 @@ import ExpenseForm from "./ExpenseForm";
 import DeleteConfirmModal from "./DeleteConfirmModal";
 import CategoryBreakdown from "./CategoryBreakdown";
 import Toast, { ToastMessage } from "./Toast";
+import ExportHub from "./ExportHub";
 
 type Tab = "dashboard" | "expenses";
 
@@ -33,6 +33,7 @@ export default function ExpenseTracker() {
   const [tab, setTab] = useState<Tab>("dashboard");
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
   const [showForm, setShowForm] = useState(false);
+  const [showExportHub, setShowExportHub] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -87,13 +88,8 @@ export default function ExpenseTracker() {
     setShowForm(true);
   }
 
-  function handleExport() {
-    try {
-      exportToCSV(filteredExpenses);
-      addToast("success", `Exported ${filteredExpenses.length} expenses to CSV`);
-    } catch {
-      addToast("error", "Export failed. Please try again.");
-    }
+  function openExportHub() {
+    setShowExportHub(true);
   }
 
   if (!mounted) {
@@ -156,12 +152,12 @@ export default function ExpenseTracker() {
           {/* Actions */}
           <div className="flex items-center gap-2">
             <button
-              onClick={handleExport}
+              onClick={openExportHub}
               className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 text-gray-600 text-sm font-medium hover:bg-gray-50 transition-colors"
-              title="Export to CSV"
+              title="Export Hub"
             >
-              <Download className="w-4 h-4" />
-              <span className="hidden md:inline">Export</span>
+              <Globe className="w-4 h-4" />
+              <span className="hidden md:inline">Export Hub</span>
             </button>
             <button
               onClick={() => {
@@ -221,11 +217,11 @@ export default function ExpenseTracker() {
                 {filteredExpenses.length === 1 ? "expense" : "expenses"} found
               </p>
               <button
-                onClick={handleExport}
+                onClick={openExportHub}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 text-gray-600 text-xs font-medium hover:bg-gray-50 transition-colors sm:hidden"
               >
-                <Download className="w-3.5 h-3.5" />
-                Export CSV
+                <Globe className="w-3.5 h-3.5" />
+                Export Hub
               </button>
             </div>
             <ExpenseList
@@ -253,6 +249,14 @@ export default function ExpenseTracker() {
         <DeleteConfirmModal
           onConfirm={() => handleDelete(deletingId)}
           onCancel={() => setDeletingId(null)}
+        />
+      )}
+
+      {showExportHub && (
+        <ExportHub
+          expenses={expenses}
+          onClose={() => setShowExportHub(false)}
+          onSuccess={(msg) => addToast("success", msg)}
         />
       )}
 
