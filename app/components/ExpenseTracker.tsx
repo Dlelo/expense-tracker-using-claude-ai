@@ -87,10 +87,11 @@ export default function ExpenseTracker() {
     setShowForm(true);
   }
 
-  function handleExport() {
+  function handleExport(all = false) {
     try {
-      exportToCSV(filteredExpenses);
-      addToast("success", `Exported ${filteredExpenses.length} expenses to CSV`);
+      const data = all ? expenses : filteredExpenses;
+      exportToCSV(data);
+      addToast("success", `Exported ${data.length} expenses to CSV`);
     } catch {
       addToast("error", "Export failed. Please try again.");
     }
@@ -156,7 +157,7 @@ export default function ExpenseTracker() {
           {/* Actions */}
           <div className="flex items-center gap-2">
             <button
-              onClick={handleExport}
+              onClick={() => handleExport()}
               className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 text-gray-600 text-sm font-medium hover:bg-gray-50 transition-colors"
               title="Export to CSV"
             >
@@ -205,6 +206,17 @@ export default function ExpenseTracker() {
                 onDelete={(id) => setDeletingId(id)}
               />
             </div>
+
+            {/* Export Data */}
+            <div className="flex justify-end">
+              <button
+                onClick={() => handleExport(true)}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors shadow-sm"
+              >
+                <Download className="w-4 h-4" />
+                Export Data
+              </button>
+            </div>
           </>
         )}
 
@@ -221,7 +233,7 @@ export default function ExpenseTracker() {
                 {filteredExpenses.length === 1 ? "expense" : "expenses"} found
               </p>
               <button
-                onClick={handleExport}
+                onClick={() => handleExport()}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 text-gray-600 text-xs font-medium hover:bg-gray-50 transition-colors sm:hidden"
               >
                 <Download className="w-3.5 h-3.5" />
