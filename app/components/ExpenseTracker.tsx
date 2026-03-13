@@ -7,7 +7,6 @@ import { loadExpenses, saveExpenses } from "../utils/storage";
 import {
   calculateSummary,
   filterExpenses,
-  exportToCSV,
   generateId,
 } from "../utils/calculations";
 import SummaryCards from "./SummaryCards";
@@ -18,6 +17,7 @@ import ExpenseForm from "./ExpenseForm";
 import DeleteConfirmModal from "./DeleteConfirmModal";
 import CategoryBreakdown from "./CategoryBreakdown";
 import Toast, { ToastMessage } from "./Toast";
+import ExportModal from "./ExportModal";
 
 type Tab = "dashboard" | "expenses";
 
@@ -33,6 +33,7 @@ export default function ExpenseTracker() {
   const [tab, setTab] = useState<Tab>("dashboard");
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
   const [showForm, setShowForm] = useState(false);
+  const [showExport, setShowExport] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -87,13 +88,8 @@ export default function ExpenseTracker() {
     setShowForm(true);
   }
 
-  function handleExport() {
-    try {
-      exportToCSV(filteredExpenses);
-      addToast("success", `Exported ${filteredExpenses.length} expenses to CSV`);
-    } catch {
-      addToast("error", "Export failed. Please try again.");
-    }
+  function openExport() {
+    setShowExport(true);
   }
 
   if (!mounted) {
@@ -156,7 +152,7 @@ export default function ExpenseTracker() {
           {/* Actions */}
           <div className="flex items-center gap-2">
             <button
-              onClick={handleExport}
+              onClick={openExport}
               className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 text-gray-600 text-sm font-medium hover:bg-gray-50 transition-colors"
               title="Export to CSV"
             >
@@ -221,7 +217,7 @@ export default function ExpenseTracker() {
                 {filteredExpenses.length === 1 ? "expense" : "expenses"} found
               </p>
               <button
-                onClick={handleExport}
+                onClick={openExport}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 text-gray-600 text-xs font-medium hover:bg-gray-50 transition-colors sm:hidden"
               >
                 <Download className="w-3.5 h-3.5" />
@@ -253,6 +249,14 @@ export default function ExpenseTracker() {
         <DeleteConfirmModal
           onConfirm={() => handleDelete(deletingId)}
           onCancel={() => setDeletingId(null)}
+        />
+      )}
+
+      {showExport && (
+        <ExportModal
+          expenses={expenses}
+          onClose={() => setShowExport(false)}
+          onSuccess={(msg) => addToast("success", msg)}
         />
       )}
 
